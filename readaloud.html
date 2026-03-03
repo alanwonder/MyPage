@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>readaloud</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome图标 -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <style>
+        #mainContent {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 16px;
+            word-break: break-word;
+        }
+
+        /* 基础样式 */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-card {
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        /* 文本输入区域样式 */
+        .input-area {
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-btn {
+            margin-top: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* 回到顶部按钮 */
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 隐藏元素 */
+        .hidden {
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 主题切换按钮 */
+        .light-mode .toggle-btn {
+            background-color: #FFFFFF;
+            color: #7E9A84;
+        }
+
+        .dark-mode .toggle-btn {
+            background-color: #262D26;
+            color: #9FB6A6;
+        }
+
+        /* 浅色模式样式 */
+        .light-mode {
+            background-color: #F4F6F2;
+            color: #2E332D;
+        }
+
+        .light-mode .content-card {
+            background-color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .light-mode .accent {
+            color: #7E9A84;
+            /* 保留 accent，替换为新方案 */
+        }
+
+        .light-mode textarea {
+            background-color: #FFFFFF;
+            border-color: #7E9A84;
+            color: #2E332D;
+        }
+
+        .light-mode .confirm-btn {
+            background-color: #7E9A84;
+            color: #FFFFFF;
+        }
+
+        .light-mode .confirm-btn:hover {
+            background-color: #6E8976;
+        }
+
+        .light-mode .scroll-top {
+            background-color: #7E9A84;
+            color: #FFFFFF;
+        }
+
+        /* 深色模式样式 */
+        .dark-mode {
+            background-color: #1C221C;
+            color: #D0D7CC;
+        }
+
+        .dark-mode .content-card {
+            background-color: #262D26;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .dark-mode .accent {
+            color: #9FB6A6;
+            /* 与浅色模式对应 */
+        }
+
+        .dark-mode textarea {
+            background-color: #262D26;
+            border-color: #9FB6A6;
+            color: #D0D7CC;
+        }
+
+        .dark-mode .confirm-btn {
+            background-color: #9FB6A6;
+            color: #1C221C;
+        }
+
+        .dark-mode .confirm-btn:hover {
+            background-color: #8EA897;
+        }
+
+        .dark-mode .scroll-top {
+            background-color: #9FB6A6;
+            color: #1C221C;
+        }
+    </style>
+</head>
+
+<body class="light-mode">
+    <div class="container">
+        <!-- 切换按钮 -->
+        <div class="flex justify-end mb-4">
+            <button id="themeToggle" class="toggle-btn">
+                <i class="fa fa-moon-o" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- 文本输入区域 -->
+        <div id="inputContainer" class="content-card input-area">
+            <h3 class="accent font-medium mb-3">输入新的正文内容</h3>
+            <textarea id="textInput" placeholder="请输入要显示的正文内容..."></textarea>
+            <button id="confirmBtn" class="confirm-btn">确认更新</button>
+        </div>
+
+        <!-- 正文内容 -->
+        <div class="content-card">
+            <h2 class="accent text-2xl font-medium mb-4"></h2>
+            <main>
+                <article id="mainContent" class="text-lg leading-relaxed">
+                    此处是正文。这个页面采用了护眼配色方案，无论是浅色还是深色模式，都能减少眼部疲劳，适合长时间阅读。您可以在上方输入框中输入内容，点击确认后将替换此处的文本，同时输入区域会被隐藏。
+                </article>
+            </main>
+        </div>
+    </div>
+
+    <!-- 回到顶部按钮 -->
+    <button id="scrollTopBtn" class="scroll-top">
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <script>
+        // 获取元素
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const icon = themeToggle.querySelector('i');
+        const textInput = document.getElementById('textInput');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const mainContent = document.getElementById('mainContent');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        const inputContainer = document.getElementById('inputContainer');
+
+        // 初始化主题
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            body.classList.remove('light-mode');
+            body.classList.add('dark-mode');
+            icon.classList.remove('fa-moon-o');
+            icon.classList.add('fa-sun-o');
+        }
+
+        // 主题切换
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                icon.classList.remove('fa-moon-o');
+                icon.classList.add('fa-sun-o');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                icon.classList.remove('fa-sun-o');
+                icon.classList.add('fa-moon-o');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // 文本更新功能
+        confirmBtn.addEventListener('click', () => {
+            const newText = textInput.value;
+
+            // 只校验是否全是空白，但不破坏原始换行
+            if (newText.trim()) {
+                mainContent.textContent = newText;
+
+                // 隐藏输入区域
+                inputContainer.classList.add('hidden');
+
+                // 滚动到正文位置
+                mainContent.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // 回车确认功能
+        textInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                confirmBtn.click();
+            }
+        });
+
+        // 回到顶部按钮功能
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // 滚动监听，控制回到顶部按钮显示/隐藏
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+    </script>
+</body>
+
+</html>
